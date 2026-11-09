@@ -2,10 +2,10 @@
 
 > **AI-assisted project.** This codebase was created with Claude (Anthropic), directed and reviewed by a human author.
 
-Printed guards and clamps for the little video converters that live at the end of a
-cable run, held on by nothing but their own connectors. Each one stops a lead from
-levering the socket it's plugged into, which is how these converters usually die: not
-from anything clever, just from being swung about by their power lead.
+Printed guards and clamps for the little boxes that live at the end of a cable run,
+mostly video converters, held on by nothing but their own connectors and screws. Each
+one stops a lead from levering the socket it's plugged into, which is how these boxes
+usually die: not from anything clever, just from being swung about by their power lead.
 
 Every part has a page on the website with fitting steps, renders and a 3D view:
 <https://stoatworks-labs.com/parts/>. The labels on my converters carry a QR code to
@@ -22,10 +22,11 @@ the same pages.
 | [Mini Converter power clamp](mini-converter-power-clamp/) | Blackmagic Design Mini Converter SDI Distribution, SDI Distribution 4K and Sync Generator, Power end | v0.1, not yet fitted | [page](https://stoatworks-labs.com/parts/mini-converter-power-clamp/) |
 | [Decimator USB guard](decimator-usb-guard/) | Decimator Design Decimator MD-LX, SDI end | v0.1, test-fitted | [page](https://stoatworks-labs.com/parts/decimator-usb-guard/) |
 | [Decimator micro-USB guard](decimator-microusb-guard/) | Decimator Design Decimator MD-LX, the micro-USB model, SDI end | v0.1, not yet fitted | [page](https://stoatworks-labs.com/parts/decimator-microusb-guard/) |
+| [Digiface Dante USB guard](digiface-usb-guard/) | RME Digiface Dante, rear panel | v0.1, not yet fitted | [page](https://stoatworks-labs.com/parts/digiface-usb-guard/) |
 
-"Not yet fitted" means just that: modelled and checked in software, never on a real
-converter. Each part's README says what has and hasn't been checked. If you print one
-and it doesn't fit, tell me and I'll fix it.
+"Not yet fitted" means just that: modelled and checked in software, never on the real
+thing. Each part's README says what has and hasn't been checked. If you print one and
+it doesn't fit, tell me and I'll fix it.
 
 ## What's in each folder
 
@@ -39,6 +40,10 @@ and it doesn't fit, tell me and I'll fix it.
   compare against the downloaded part the fit was first measured from, which isn't mine
   to redistribute, so it isn't here and they skip that comparison without it.
 - `README.md`: fitting, printing, what's been checked, and where the numbers came from.
+
+`digiface-usb-guard` is laid out differently: its sources are in `src/`, `./build.sh`
+runs the checks and writes the STLs, and it has two extra pieces to print, a gate and a
+fit-check gauge. Its README covers all of that.
 
 ## Licence
 
