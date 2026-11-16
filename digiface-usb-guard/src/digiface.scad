@@ -21,13 +21,33 @@ module screws_fitted() {
 // The USB plug as it sits fully home: overmould, boot, cable. The metal shell
 // inside the socket is left out on purpose - it is meant to be inside the
 // chassis.
+module plug_2d() { translate([USB_X, USB_Z]) rrect(PLUG_W, PLUG_H, PLUG_R); }
+
 module usb_plug() {
-    translate([0, PLUG_FACE_Y, 0]) along_y(PLUG_L)
-        translate([USB_X, USB_Z]) rrect(PLUG_W, PLUG_H, PLUG_R);
+    translate([0, PLUG_FACE_Y, 0]) along_y(PLUG_L) plug_2d();
     translate([0, PLUG_FACE_Y + PLUG_L, 0]) along_y(BOOT_L)
         translate([USB_X, USB_Z]) circle(d = BOOT_D);
     translate([0, PLUG_FACE_Y + PLUG_L + BOOT_L, 0]) along_y(40)
         translate([USB_X, USB_Z]) circle(d = CABLE_D);
+}
+
+// The cable tie, cinched round the band. A cinched strap takes the shortest
+// way round what it encloses, which is the convex hull of the band's section
+// and the overmould's: on the walls and under the floor it lies in the band,
+// and across the top it lies on the overmould. It touches both exactly, so in
+// the probe those contacts are zero-volume shells.
+module tie_hull_2d() { hull() { band_2d(); plug_2d(); } }
+
+module tie() {
+    translate([0, tie_y(), 0]) along_y(TIE_W)
+        difference() { offset(r = TIE_T) tie_hull_2d(); tie_hull_2d(); }
+}
+
+// Its head, drawn on top over the overmould and just clear of the ring's rear
+// face. Real heads are rounder; this is the box they fit in.
+module tie_head() {
+    translate([USB_X - TIE_HEAD[1] / 2, band_y0() + 0.2, plug_top() + TIE_T])
+        cube([TIE_HEAD[1], TIE_HEAD[0], TIE_HEAD[2]]);
 }
 
 module dc_plug() {

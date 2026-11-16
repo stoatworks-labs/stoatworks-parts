@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Report connected components and bounding boxes of an STL.
+"""Report connected components and bounding boxes of an STL, and refuse
+zero-area triangles.
 
 OpenSCAD's "Volumes: N" counts enclosed voids as well as separate solids, so it
 cannot tell "the part is one piece with a sealed cavity" from "a latch head is
 floating in space". This can: it welds vertices and walks the face graph.
+
+Zero-area triangles are what two faces 0.0001 mm apart leave behind once the
+STL is written in floats. Slicers shrug them off; CGAL does not, so the
+previews (which cut the STLs with CGAL) die on an assertion, and they are a
+sign of near-coincident geometry worth removing at source. v0.2's first build
+had four, on the ring's rear face.
 
     python3 docs/check_stl.py build/x_dante/shell_base.stl
 
@@ -86,6 +93,19 @@ def bbox(tris, idx):
     return lo, hi
 
 
+def zero_area(tris, eps=1e-9):
+    """Triangles whose cross product is (numerically) zero: collinear or
+    repeated corners."""
+    n = 0
+    for a, b, c in tris:
+        u = [b[k] - a[k] for k in range(3)]
+        w = [c[k] - a[k] for k in range(3)]
+        x = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        if (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]) ** 0.5 < eps:
+            n += 1
+    return n
+
+
 def main(argv):
     """argv entries are PATH or PATH=EXPECTED_COMPONENTS (default 1)."""
     bad = 0
@@ -94,9 +114,11 @@ def main(argv):
         want = int(want) if want else 1
         tris = read_stl(path)
         comps = sorted(components(tris), key=len, reverse=True)
-        ok = len(comps) == want
+        degen = zero_area(tris)
+        ok = len(comps) == want and degen == 0
         print(f"{'ok ' if ok else 'BAD'} {path}: {len(tris)} facets, "
-              f"{len(comps)} component(s), expected {want}")
+              f"{len(comps)} component(s), expected {want}"
+              + (f", {degen} ZERO-AREA triangle(s)" if degen else ""))
         for n, idx in enumerate(comps):
             lo, hi = bbox(tris, idx)
             size = [hi[k] - lo[k] for k in range(3)]
@@ -116,5 +138,5 @@ if __name__ == "__main__":
 
 # Expected component counts: every part in this design is ONE body, except
 # the logo on its own (stoat + two bowtie halves).
-#   guard 1   gate 1   gauge 1   guard_body 1   logo 3
-# A gate whose legs the notch had cut clean off would still be manifold.
+#   guard 1   gauge 1   guard_body 1   logo 3
+# A saddle cut clean off the ring by a slip in the band would still be manifold.

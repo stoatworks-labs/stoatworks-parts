@@ -15,11 +15,11 @@ shot() { # name view eye-and-centre
         --colorscheme=Tomorrow -D "view=\"$2\"" preview.scad 2>/dev/null
 }
 # the section's pieces, cut by CGAL, which the preview's difference() is not
-for p in unit body gate plug; do
+for p in unit body tie plug; do
     openscad -o "build/_cut_$p.stl" -D "view=\"cut_$p\"" preview.scad 2>/dev/null
 done
-shot preview_fitted  fitted  -88,185,95,-32,8,4
+shot preview_fitted  fitted  -70,110,95,-28,6,6
 shot preview_guard   guard   -125,105,45,-38,14,6
 shot preview_logo    logo    -82,50,20,-61.9,2,8.2
-shot preview_section section -120,55,40,-24,14,8
+shot preview_section section -85,48,34,-22,7,8
 rm -f build/_cut_*.stl

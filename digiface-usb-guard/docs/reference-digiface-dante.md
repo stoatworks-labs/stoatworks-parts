@@ -77,7 +77,7 @@ left screw. The gauge tests exactly that.
 
 Everything about the plugs, in `params.scad` section 3. A USB 3.0 Standard-B
 plug's metal shell is standardised; its **overmould is not**, and that is
-what the hood fits. The placeholders (15 x 17 x 30, boot 8) are a typical
+what the collar fits. The placeholders (15 x 17 x 30, boot 8) are a typical
 cable, not RME's. Measure yours.
 
 The DC plug's collar is taken as 11 mm. The plate's hole for it is 12. RME's

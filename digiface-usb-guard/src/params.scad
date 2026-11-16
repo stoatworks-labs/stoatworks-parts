@@ -31,7 +31,7 @@
 // drawing: expect +/-0.5 mm.
 //
 // The USB plug is worse: it is whatever cable you use, and nothing about it is
-// published at all. PLUG_* are [ASSUMED] placeholders and the four tagged
+// published at all. PLUG_* are [ASSUMED] placeholders and the two tagged
 // [MEASURE ME] are the ones the fit depends on. Measure your cable, change
 // them, and print PART="gauge" before the guard.
 
@@ -94,24 +94,30 @@ LED_D = 3.0;             // [ASSUMED] a 3 mm LED; the render's green dot is 3.6 
 PLUG_W      = 15.0;      // [ASSUMED][MEASURE ME] USB-B overmould width, side to side
 PLUG_H      = 17.0;      // [ASSUMED][MEASURE ME] overmould height
 PLUG_R      = 2.0;       // [ASSUMED] overmould corner radius
-PLUG_L      = 30.0;      // [ASSUMED][MEASURE ME] rigid overmould length, front face to where the boot starts
+PLUG_L      = 30.0;      // [ASSUMED] rigid overmould length, front face to where the boot starts.
+                         // Only has to reach past the tie band - see the checks
 PLUG_FACE_Y = 0.5;       // [ASSUMED] panel to overmould front face with the plug fully home
-BOOT_D      = 8.0;       // [ASSUMED][MEASURE ME] boot diameter just behind the overmould
+BOOT_D      = 8.0;       // [ASSUMED] boot diameter just behind the overmould - probe only
 BOOT_L      = 15.0;      // [ASSUMED] probe only
 CABLE_D     = 5.5;       // [ASSUMED] probe only
 
 DC_PLUG_D   = 11.0;      // [ASSUMED] largest diameter of the locking DC plug - its collar
 DC_PLUG_L   = 25.0;      // [ASSUMED] probe only
 
+// The cable tie the collar is drawn with, for the probe, the checks and the
+// pictures. Any tie from 2.5 to 4.8 mm wide fits the band; these are a
+// standard 3.6 mm one.
+TIE_W       = 3.6;       // [ASSUMED] strap width
+TIE_T       = 1.2;       // [ASSUMED] strap thickness
+TIE_HEAD    = [6.0, 6.5, 4.5];   // [ASSUMED] head: along the plug, across it, height
+
 // ===========================================================================
 // 4. THE GUARD - design choices
 // ===========================================================================
 
-PLUG_CLR    = 0.4;       // per side, overmould in the hood bore
-HOOD_WALL   = 2.0;
-HOOD_R_OUT  = 2.0;       // hood outside corner radius. NOT bore radius + wall: at 4.4 the
-                         // rounded corner fell inside the gate slot's floor groove and the
-                         // slot broke through the hood bottom - see groove_corner_wall()
+PLUG_CLR    = 0.4;       // per side, overmould in the collar
+COLLAR_WALL = 2.0;
+COLLAR_R_OUT = 2.0;      // collar outside corner radius
 PLATE_T     = 3.0;       // backplate thickness
 PLATE_R     = 2.0;       // backplate corner radius
 PAD_T       = 1.6;       // plate left under each screw head - the screws come out this far
@@ -127,26 +133,22 @@ SLOTS_OPEN  = 1;         // 1 = slots open at the bottom edge: loosen the screws
 LED_WIN_D   = 4.0;       // window over the status LED
 DC_CLR      = 0.5;       // per side round the DC plug where it passes the plate
 
-EXIT_CHAMFER = 1.0;      // bore mouth chamfer, so the cable does not bend over a sharp edge
-
-// The gate: a plate that drops into a slot behind the overmould, with a notch
-// the boot sits in. The overmould cannot back out past it.
-GATE_T      = 2.5;       // gate thickness
-GATE_CLR    = 0.2;       // per side, gate in its slot and grooves
-GATE_GAP    = 0.5;       // overmould back face to gate - how far the plug can back out
-GATE_BACK   = 3.0;       // hood left behind the slot
-GROOVE_D    = 0.8;       // the slot's grooves into the side walls and floor
-NOTCH_CLR   = 0.4;       // per side round the boot
-TAB_GAP     = 0.6;       // tab underside above the hood top
-TAB_H       = 5.0;       // finger tab above the hood
-TAB_R       = 2.0;
-DETENT_H    = 0.3;       // detent bump interference per side - the click
-DETENT_R    = 1.0;
-DETENT_UP   = 2.0;       // bump centre above the gate's bottom edge
-DETENT_CLR  = 0.1;       // dimple oversize
+// The collar: a closed ring round the front of the overmould, then an
+// open-topped saddle that a cable tie goes round. The ring and the saddle's
+// walls stop the plug being levered; the tie, cinched over the overmould's top
+// face, clamps it onto the saddle floor so a pull goes into the guard.
+RING_L      = 6.0;       // closed ring, panel face to its rear edge (the plate is its first PLATE_T)
+BAND_W      = 5.0;       // tie band, along the plug: a 2.5 to 4.8 mm tie
+BAND_D      = 0.8;       // band recessed into the saddle's side walls and floor
+LIP_L       = 2.0;       // saddle behind the band, its front edge a 45 degree ramp: keeps the tie on
+SADDLE_CLR  = 0.1;       // overmould to saddle floor. Small on purpose: whatever gap is here, the
+                         // cinched tie pulls the plug down through it and levers the socket
+SADDLE_SIDE_CLR = 0.5;   // per side, overmould between the saddle walls. Not PLUG_CLR: see saddle_cut_2d()
+SADDLE_DROP = 0.5;       // saddle walls stop this far below the overmould's top corner radius,
+                         // so the tie bears on the overmould's top face, not on the walls
 
 GAUGE_T      = 1.2;      // gauge plate
-GAUGE_RING_L = 6.0;      // gauge's stub of hood
+GAUGE_RING_L = 6.0;      // gauge's stub of collar
 
 // The Stoatworks mark, raised on the plate's rear face in the bay between the
 // DC hole and the centre screw's head channel. src/stoatworks_mark.scad is
@@ -169,53 +171,46 @@ function screw_xs()     = [0, SCREW_PITCH];
 function bore_w()       = PLUG_W + 2 * PLUG_CLR;
 function bore_h()       = PLUG_H + 2 * PLUG_CLR;
 function bore_r()       = PLUG_R + PLUG_CLR;
-function hood_w()       = bore_w() + 2 * HOOD_WALL;
-function hood_h()       = bore_h() + 2 * HOOD_WALL;
-function hood_r()       = HOOD_R_OUT;
-function hood_top()     = USB_Z + hood_h() / 2;
-function hood_bot()     = USB_Z - hood_h() / 2;
+function collar_w()     = bore_w() + 2 * COLLAR_WALL;
+function collar_h()     = bore_h() + 2 * COLLAR_WALL;
+function collar_r()     = COLLAR_R_OUT;
+function collar_top()   = USB_Z + collar_h() / 2;
+function collar_bot()   = USB_Z - collar_h() / 2;
 
-function gate_y()       = PLUG_FACE_Y + PLUG_L + GATE_GAP;      // gate front face
-function slot_y0()      = gate_y() - GATE_CLR;
-function slot_y1()      = gate_y() + GATE_T + GATE_CLR;
-function hood_l()       = slot_y1() + GATE_BACK;
+function plug_top()     = USB_Z + PLUG_H / 2;
+function plug_bot()     = USB_Z - PLUG_H / 2;
+
+// Along the plug: ring, then band, then lip.
+function band_y0()      = RING_L;
+function band_y1()      = RING_L + BAND_W;
+function collar_l()     = band_y1() + LIP_L;
+function tie_y()        = band_y0() + (BAND_W - TIE_W) / 2;    // the drawn tie, centred in the band
+
+// The saddle, across the plug.
+function saddle_top()   = plug_top() - PLUG_R - SADDLE_DROP;     // walls' top edge
+function saddle_floor() = plug_bot() - SADDLE_CLR;               // floor's top face
+function band_floor_t() = saddle_floor() - collar_bot() - BAND_D; // floor left under the band
+function saddle_w()     = PLUG_W + 2 * SADDLE_SIDE_CLR;          // between the saddle walls
+function band_wall_t()  = (collar_w() - saddle_w()) / 2 - BAND_D; // side wall left under the band
+function wall_reach()   = saddle_top() - USB_Z;                   // saddle walls above the plug's axis
 
 function plate_x0()     = -SCREW_EDGE_X + EDGE_MARGIN;
 function plate_x1()     = SCREW_PITCH + SCREW_EDGE_X - EDGE_MARGIN; // mirror of x0 about the centre screw
 function plate_z0()     = -SCREW_BOTTOM_Z + BOT_MARGIN;
 function plate_z1()     = SCREW_TOP_Z - TOP_MARGIN;
 
-function groove_hw()    = bore_w() / 2 + GROOVE_D;               // half-width across the grooves
-function groove_floor() = USB_Z - bore_h() / 2 - GROOVE_D;
-function gate_hw()      = groove_hw() - GATE_CLR;
-function gate_z0()      = groove_floor();                        // gate stands on the groove floor
-function tab_z0()       = hood_top() + TAB_GAP;
-function gate_z1()      = tab_z0() + TAB_H;
-function notch_w()      = BOOT_D + 2 * NOTCH_CLR;
-function detent_x()     = groove_hw() + DETENT_H - DETENT_R;     // bump centre, from the hood axis
-function detent_z()     = gate_z0() + DETENT_UP;
-
-// Each gate leg is a cantilever from the notch crown down to its bump, and it
-// bends sideways into the notch to let the bump past. Root strain for a tip
-// deflection d on a beam of depth b and length L is 1.5 b d / L^2.
-function leg_w()        = gate_hw() - notch_w() / 2;
-function leg_l()        = (USB_Z + notch_w() / 2) - detent_z();
-function detent_strain() = 1.5 * leg_w() * DETENT_H / pow(leg_l(), 2);
-
-// Hood material left under the bottom corner of the gate slot's floor groove.
-// The groove corner sits at (groove_hw, groove_floor) from the axis; if that is
-// out in the hood's rounded outside corner, the outside surface there is lower
-// than at the flat bottom. Negative = the slot breaks through.
-function _corner_cx()   = hood_w() / 2 - hood_r();                  // corner centre, from axis
-function _outer_z_at(dx) = (dx <= _corner_cx()) ? hood_bot()
-    : (hood_bot() + hood_r()) - sqrt(pow(hood_r(), 2) - pow(dx - _corner_cx(), 2));
-function groove_corner_wall() = groove_floor() - _outer_z_at(groove_hw());
+// Where the drawn tie ends up. Its strap lies in the band on the walls and
+// under the floor; its head is drawn on top, over the overmould.
+function tie_x_out()    = collar_w() / 2 - BAND_D + TIE_T;       // strap's outside, from the axis
+function tie_bot()      = collar_bot() + BAND_D - TIE_T;          // strap's underside
+function tie_head_top() = plug_top() + TIE_T + TIE_HEAD[2];
 
 // Clearances the checks report and assert on.
-function dc_gap()       = (DC_X - DC_PLUG_D / 2) - (USB_X + hood_w() / 2);
-function dc_web()       = (DC_X - DC_PLUG_D / 2 - DC_CLR) - (USB_X + hood_w() / 2);
-function led_margin()   = (USB_X - hood_w() / 2) - (LED_X + LED_WIN_D / 2);
-function bearing_ledge() = (PLUG_W - notch_w()) / 2;
+function dc_gap()       = (DC_X - DC_PLUG_D / 2) - (USB_X + collar_w() / 2);
+function dc_tie_gap()   = (DC_X - DC_PLUG_D / 2) - (USB_X + tie_x_out());
+function dc_web()       = (DC_X - DC_PLUG_D / 2 - DC_CLR) - (USB_X + collar_w() / 2);
+function led_margin()   = (USB_X - collar_w() / 2) - (LED_X + LED_WIN_D / 2);
+function plug_past_band() = PLUG_FACE_Y + PLUG_L - band_y1();      // overmould behind the band
 function backout()      = PAD_T + 0.5;                           // loosen each screw at least this far
 
 // The mark is centred in the bay of plain plate face between the DC hole and

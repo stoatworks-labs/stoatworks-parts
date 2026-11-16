@@ -6,8 +6,9 @@ The Digiface Dante is bus powered over a USB 3 Standard-B socket on its rear
 panel. A USB-B plug holds by friction alone. On a desk or in a rack, a cable
 snagged or stepped on either pulls the plug out (audio and power gone
 together) or levers it sideways and loads the socket's solder joints. The
-guard answers both: a hood that the plug pivots against instead of the
-socket, and a gate that the plug cannot back out past.
+guard answers both: a short collar that the plug pivots against instead of
+the socket, and a cable tie round the collar that clamps the plug so a pull
+goes into the guard.
 
 ## 2. Mounting: the screws, not the chassis
 
@@ -30,44 +31,74 @@ thread engagement. **What the screws thread into is unknown.** If they bite
 fewer than three full turns once the plate is on, fit M3 screws 2 mm longer.
 Do not crank them: PETG creeps under a screw head.
 
-## 3. The hood
+## 3. The collar
 
-A rounded tube round the overmould, `PLUG_CLR` = 0.4 mm per side, 2 mm walls.
-It passes straight through the plate so the overmould can seat against the
-socket. Its mouth is chamfered so the cable does not bend over a sharp edge.
+v0.1 had a hood the whole length of the overmould, so that a gate could drop
+in behind it: 36.7 mm off the panel, and the gate's tab 4.2 mm above the
+unit. It was too big for the job. v0.2 keeps the plate and swaps the hood
+for a collar 13 mm long, in three sections along the plug:
 
-The outside corner radius is **2 mm, not bore radius + wall**. At 4.4 mm the
-outside corner curved in far enough that the gate slot's floor groove broke
-through the hood's bottom corners. That was seen in a section render, not
-caught by anything else, and `groove_corner_wall()` now asserts at least
-0.6 mm of material there.
+| | from the panel | section |
+|---|---|---|
+| ring | 0 to 6 mm | the full rounded tube, `PLUG_CLR` = 0.4 mm round the overmould, 2 mm walls |
+| band | 6 to 11 mm | floor and side walls only, recessed 0.8 mm outside for the tie |
+| lip | 11 to 13 mm | floor and side walls, back to full thickness up a 45 degree ramp |
 
-The hood fits between the LED and the DC socket with little to spare: 0.55 mm
-from the LED window and 2.5 mm from the DC plug at the placeholder plug size.
-A wider overmould than about 16.5 mm eats the LED margin first; the checks
-fail it rather than cut into the window.
+The ring passes straight through the plate, so the overmould can seat against
+the socket. Its outside corner radius is 2 mm, as v0.1's hood was.
 
-## 4. The gate
+**The saddle** (band and lip) has no top wall, and its side walls stop
+`SADDLE_DROP` = 0.5 mm below where the overmould's top corner radius starts.
+That is what lets the tie lie on the overmould: a strap takes the shortest way
+round what it encloses, and with the walls any higher that would be the wall
+tops, not the plug. The checks assert it, and `hit_tie` proves it in the shape.
 
-A 2.5 mm plate in a slot through the hood's top wall, guided by grooves in
-the side walls and standing on a pocket in the floor. Its face is
-`GATE_GAP` = 0.5 mm behind the overmould's back face. A U-notch from its
-bottom edge straddles the boot, leaving 3.1 mm of overmould face each side to
-push on. So:
+**The saddle floor sits `SADDLE_CLR` = 0.1 mm under the overmould**, not the
+ring's 0.4. The cinched tie pulls the overmould down onto that floor, so
+whatever gap is there, the plug's tail drops through it while its nose is held
+in the socket: the socket gets levered by the very part meant to protect it.
+That makes `PLUG_H` the measurement the fit depends on. The checks refuse more
+than 0.2 mm.
 
-- the plug can back out 0.5 mm at most. USB 3 SuperSpeed contacts are the
-  short ones, which is why the checks refuse a gap over 1 mm
-- a pull on the cable loads the gate, then the hood, then the two screws,
-  and never the socket
+**The saddle walls are 0.5 mm off the overmould, not 0.4.** The first build
+cut the saddle with the ring's own bore, so the two sets of walls were one
+plane. OpenSCAD's 2D maths left them 0.0001 mm apart, the STL came out with
+zero-area triangles on the ring's rear face, and CGAL refused to read it back.
+A real 0.1 mm step fixed it; the walls are not what locates the plug, and the
+tie pulls them in anyway. The checks hold the step at 0.1 mm or more.
 
-**Detent.** The legs either side of the notch are cantilevers. A bump on each
-leg's outer edge rides 0.3 mm proud of the groove wall, so the legs flex into
-the notch on the way down and spring out into dimples at the bottom. Root
-strain at that deflection is about 1.3 %, comfortably elastic for PETG. The
-assertion stops it at 2 %.
+The collar fits between the LED and the DC socket with little to spare: 0.55 mm
+from the LED window and 2.6 mm from the DC plug at the placeholder plug size,
+2.2 mm from the DC plug to the tie. A wider overmould than about 16.5 mm eats
+the LED margin first; the checks fail it rather than cut into the window.
 
-The tab stands 4.2 mm above the chassis top line. If something stacked on the
-Digiface overhangs its rear, it will meet the tab.
+## 4. The tie
+
+Any cable tie 2.5 to 4.8 mm wide. It wraps the saddle in the band: under the
+floor, up the outside of both walls, and over the top of the overmould where
+the saddle is open. Cinched, it clamps the overmould between itself and the
+floor. The ring's rear face and the lip's ramp keep it in the band. A pull on
+the cable drags the overmould back through the cinched tie, which would have
+to ride up the ramp to follow, and that only tightens it.
+
+What it holds by is **friction**, and that is the cost of making it short.
+v0.1's gate was a wall behind the overmould: the plug could not come out
+without breaking something. A tie holds as hard as it is cinched, on whatever
+the overmould is made of, and nobody has pulled on one yet. A crude estimate
+(a 50 N cinch, friction 0.4 at the strap and at the floor) puts it near 80 N.
+Every input to that is a guess: it is a number to test, not a rating.
+
+**The head.** It goes on top, over the overmould and behind the ring. With the
+17 mm placeholder plug and a 3.6 mm tie it stands 1.9 mm above the unit's top;
+a shorter plug or a 2.5 mm tie (about a 3.5 mm head) brings it down. On a side
+it would face the DC plug or stand in front of the LED. Under the floor it
+hangs about 2.4 mm below the unit's base, which only works on feet taller than
+that.
+
+Retention that does not depend on the overmould's shape was the reason for
+v0.1's gate. It is still the reason the tie goes over the top face and the
+floor, the two flat faces every USB-B overmould has, and not round its
+tapering sides.
 
 ## 5. The drawing frame is left-handed
 
@@ -103,10 +134,11 @@ guard, so it cannot reach the DC plug or a screw head.
 
 | check | catches |
 |---|---|
-| `PART="checks"` assertions | a hood into the DC plug or the LED window, a notch wider than the overmould, a gate too far back, a thin pad, over-strained detent legs, the slot breaking through. Each was broken deliberately and seen to fire |
-| `PART="probe"` | any part inside the chassis, the plugs, the screws or another part. Volume, not facets: the plate's face on the panel is a zero-volume shell |
-| `PART="hit_*"` | a gate that does not stop the plug, a bore too loose to shield it. These must come back solid; an empty probe cannot tell you either |
+| `PART="checks"` assertions | a collar into the DC plug or the LED window, a tie into the DC plug or below the unit, saddle walls tall enough for the tie to ride on, a floor too far under the plug, thin walls under the band, a band the tie lands behind the overmould in, a thin pad |
+| `PART="probe"` | any part inside the chassis, the plugs, the screws or another part, and the drawn tie touching anything but the band and the overmould's top. Volume, not facets: the plate's face on the panel is a zero-volume shell |
+| `PART="hit_*"` | a bore too loose to shield the plug (`hit_collar_x`, `hit_collar_z`), a saddle floor not right under it (`hit_floor`), a tie that rides on the walls (`hit_tie`). These must come back solid; an empty probe cannot tell you any of them |
 | `check_stl.py` | a part in more than one piece |
 
 None of them can tell you whether the render-derived positions are right on
-your unit. Only the gauge can.
+your unit, or how hard a pull the tie holds. Only the gauge can tell you the
+first, and only a pull test the second.

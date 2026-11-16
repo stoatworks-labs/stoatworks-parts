@@ -2,22 +2,24 @@
 """Report the VOLUME of each body in a probe STL.
 
     python3 docs/check_probe.py build/_probe.stl            must be empty
-    python3 docs/check_probe.py --hit 50 build/_hit_gate.stl  must be solid
+    python3 docs/check_probe.py --hit 15 build/_hit_collar_z.stl  must be solid
 
 Why volume and not facets. PART="probe" intersects every part with a model of
 the Digiface Dante, its plugs and its screws, and with each other. Some of
 what comes back is real but harmless: the plate's face sits exactly on the
-rear panel, the screw heads sit exactly on the pads, the gate stands exactly
-on its groove floor. Those intersections are COINCIDENT FACES - closed shells
-of zero thickness. They carry facets and occupy no space, so counting facets
+rear panel, the screw heads sit exactly on the pads, the tie's strap lies
+exactly on the band and on the overmould's top. Those intersections are
+COINCIDENT FACES - closed shells of zero thickness. They carry facets and occupy no space, so counting facets
 or bytes says "interference" when nothing is interfering. A coincident face
 integrates to zero; a part inside the chassis or the plug does not.
 
 --hit asks the opposite question. PART="hit_*" intersects a part with a plug
-that has been moved where it must NOT be able to go - pulled back past the
-gate, pushed sideways past the bore clearance. Those must come back with real
-volume, or the gate and hood are not doing their job, however clean the
-empty probe looks.
+(or the tie) moved where it must NOT be able to go - pushed sideways or up past
+the bore clearance, down onto the saddle floor, the tie pushed down into the
+overmould. Those must come back with real volume, or the collar and tie are not
+doing their job, however clean the empty probe looks. The floor and tie
+overlaps are a few tenths of a millimetre deep by design, so build.sh gives
+each hit its own floor.
 
 Adapted from sq5-laptop-shelf, which introduced the volume probe.
 """
