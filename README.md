@@ -23,7 +23,7 @@ the same pages.
 | [Decimator USB guard](decimator-usb-guard/) | Decimator Design Decimator MD-LX, SDI end | v0.1, test-fitted | [page](https://stoatworks-labs.com/parts/decimator-usb-guard/) |
 | [Decimator micro-USB guard](decimator-microusb-guard/) | Decimator Design Decimator MD-LX, the micro-USB model, SDI end | v0.1, not yet fitted | [page](https://stoatworks-labs.com/parts/decimator-microusb-guard/) |
 | [Digiface Dante USB guard](digiface-usb-guard/) | RME Digiface Dante, rear panel | v0.2, not yet fitted | [page](https://stoatworks-labs.com/parts/digiface-usb-guard/) |
-| [Rod Rest 15](rod-rest-15mm/) | 15 mm LWS camera rod rigs (rods on 60 mm centres), bench stand | v0.1, not yet printed | [page](https://stoatworks-labs.com/parts/rod-rest-15mm/) |
+| [Rod Rest 15](rod-rest-15mm/) | 15 mm LWS camera rod rigs (rods on 60 mm centres), bench stand | v0.1, test-fitted | [page](https://stoatworks-labs.com/parts/rod-rest-15mm/) |
 
 "Not yet fitted" means just that: modelled and checked in software, never on the real
 thing. Each part's README says what has and hasn't been checked. If you print one and

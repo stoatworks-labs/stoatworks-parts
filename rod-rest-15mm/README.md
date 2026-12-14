@@ -17,7 +17,9 @@ standard rod size and spacing (15 mm rods on 60 mm centres).
 | Branding | mark under each rod; mark + STOATWORKS / LABS under the arch |
 | Weight | about 53 g in PETG (69.4 cm³ solid) |
 
-Status: v0.1, built and checked in software only. Not sliced, printed or fitted.
+Status: v0.1, printed and test-fitted on a real 15 mm rod rig: the rods click in
+and seat as designed. The click and pull-off forces below are still estimates, not
+measurements.
 Page: <https://stoatworks-labs.com/parts/rod-rest-15mm/>
 
 ## How the clip works
