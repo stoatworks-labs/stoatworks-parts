@@ -18,8 +18,8 @@ standard rod size and spacing (15 mm rods on 60 mm centres).
 | Weight | about 53 g in PETG (69.4 cm³ solid) |
 
 Status: v0.1, printed and test-fitted on a real 15 mm rod rig: the rods click in
-and seat as designed. The click and pull-off forces below are still estimates, not
-measurements.
+and seat as designed, the click feels firm, and the rig doesn't rock on a pair. The
+click and pull-off forces below are still estimates, not measurements.
 Page: <https://stoatworks-labs.com/parts/rod-rest-15mm/>
 
 ## How the clip works
