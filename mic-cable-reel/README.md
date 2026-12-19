@@ -16,7 +16,7 @@ without a tangle and comes out without one. Original design.
 | Branding | the Stoatworks mark, recessed 0.6 mm into the front face |
 | Weight | about 17 g in PETG for the pair (measured by the slicer) |
 
-Status: v0.1, modelled, sliced and checked in software, **not yet printed**. The
+Status: v0.1, **printed and tested**. The
 slits are drawn for a 2.2 mm cable, which is a typical lav or headset lead but
 not a measurement of yours. Measure yours and set `cable_d` before you print.
 
